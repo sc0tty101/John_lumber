@@ -14,6 +14,10 @@ export const TOGGLE_DEBOUNCE_MS = 3000;
 
 export const QUALIFYING_MS = QUALIFYING_HOURS * 60 * 60 * 1000;
 
+/** Default wall-clock times used when logging a missed day without custom times. */
+export const DEFAULT_DAY_START = "09:00";
+export const DEFAULT_DAY_END = "17:00";
+
 export interface AttendanceSessionLike {
   id: string;
   checkIn: Date;
@@ -43,6 +47,26 @@ export interface MonthSummary {
 /** "YYYY-MM-DD" for the given instant, in the given IANA timezone. */
 export function dayKeyInTimezone(date: Date, timezone: string): string {
   return formatInTz(toZonedTime(date, timezone), "yyyy-MM-dd", { timeZone: timezone });
+}
+
+/** Shifts a "YYYY-MM-DD" day key by a number of days. */
+export function shiftDayKey(dayKey: string, days: number): string {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  return date.toISOString().slice(0, 10);
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * Human label for a day key, e.g. "Tue 8 Jul". Deliberately locale-independent
+ * so server and client render the exact same text (no hydration mismatches).
+ */
+export function dayKeyLabel(dayKey: string): string {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return `${WEEKDAYS[date.getUTCDay()]} ${d} ${MONTHS[m - 1]}`;
 }
 
 /** Formats an instant as a `<input type="datetime-local">` value, in the given IANA timezone. */

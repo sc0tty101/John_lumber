@@ -3,6 +3,7 @@ import {
   AUTO_CLOSE_AFTER_HOURS,
   buildMonthSummary,
   dayKeyInTimezone,
+  dayKeyLabel,
   daysRemainingInMonth,
   formatDuration,
   groupSessionsByDay,
@@ -11,6 +12,7 @@ import {
   QUALIFYING_HOURS,
   resolveMonthlyTarget,
   sessionDurationMs,
+  shiftDayKey,
   type AttendanceSessionLike,
 } from "@/lib/attendance";
 
@@ -26,6 +28,30 @@ function session(
     ...overrides,
   };
 }
+
+describe("shiftDayKey", () => {
+  it("shifts backwards across a month boundary", () => {
+    expect(shiftDayKey("2026-07-01", -1)).toBe("2026-06-30");
+  });
+
+  it("shifts backwards across a year boundary", () => {
+    expect(shiftDayKey("2026-01-01", -1)).toBe("2025-12-31");
+  });
+
+  it("shifts forwards across a leap day", () => {
+    expect(shiftDayKey("2028-02-28", 1)).toBe("2028-02-29");
+  });
+});
+
+describe("dayKeyLabel", () => {
+  it("formats a day key with its weekday", () => {
+    expect(dayKeyLabel("2026-07-08")).toBe("Wed 8 Jul");
+  });
+
+  it("is stable regardless of environment locale", () => {
+    expect(dayKeyLabel("2025-12-31")).toBe("Wed 31 Dec");
+  });
+});
 
 describe("dayKeyInTimezone", () => {
   it("buckets by local calendar day, not UTC day", () => {
