@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  /* Parchment / daylight palette */
+  --background: #f6ecd6;
+  --foreground: #2b1a0f;
+  --panel: #fffaef;
+
+  --forest-900: #16321f;
+  --forest-700: #235233;
+  --forest-500: #397849;
+  --forest-300: #5f9c6b;
+
+  --bark-900: #2b1a0f;
+  --bark-700: #4a2f1c;
+  --bark-500: #6b4527;
+  --bark-300: #a3794c;
+
+  --amber-600: #c97a1f;
+  --amber-500: #e2972f;
+  --amber-300: #f0bd6c;
+
+  --flannel-600: #a33b2a;
+  --flannel-500: #c94a34;
+  --flannel-300: #e07a5f;
+
+  --cream-50: #fffaef;
+  --cream-100: #f6ecd6;
+  --cream-200: #e9dab3;
+
+  --ink: #2b1a0f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #142016;
+    --foreground: #f0e6cf;
+    --panel: #1c2b1e;
+
+    --cream-50: #23301f;
+    --cream-100: #1c2b1e;
+    --cream-200: #16321f;
+
+    --ink: #f0e6cf;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+
+  --color-forest-900: var(--forest-900);
+  --color-forest-700: var(--forest-700);
+  --color-forest-500: var(--forest-500);
+  --color-forest-300: var(--forest-300);
+
+  --color-bark-900: var(--bark-900);
+  --color-bark-700: var(--bark-700);
+  --color-bark-500: var(--bark-500);
+  --color-bark-300: var(--bark-300);
+
+  --color-amber-600: var(--amber-600);
+  --color-amber-500: var(--amber-500);
+  --color-amber-300: var(--amber-300);
+
+  --color-flannel-600: var(--flannel-600);
+  --color-flannel-500: var(--flannel-500);
+  --color-flannel-300: var(--flannel-300);
+
+  --color-cream-50: var(--cream-50);
+  --color-cream-100: var(--cream-100);
+  --color-cream-200: var(--cream-200);
+
+  --color-ink: var(--ink);
+
+  --font-sans: var(--font-body);
+  --font-pixel: var(--font-pixel);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Chunky, hand-cut pixel-art border + offset shadow used across cards/buttons. */
+.pixel-border {
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 0 var(--ink);
+  border-radius: 0;
+}
+
+.pixel-border-sm {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 0 var(--ink);
+  border-radius: 0;
+}
+
+.pixel-font {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+/* Retro CRT-ish step so smooth gradients read as "chunky" pixel bands. */
+.pixel-steps {
+  image-rendering: pixelated;
+}
