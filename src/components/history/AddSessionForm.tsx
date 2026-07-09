@@ -1,12 +1,30 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { createManualSession, type ActionState } from "@/app/actions/attendance";
 
 const initialState: ActionState = {};
 
+function formatLocalDateTime(date: Date, hours: number, minutes: number) {
+  const d = new Date(date);
+  d.setHours(hours, minutes, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function defaultSessionTimes() {
+  if (typeof window === "undefined") return { checkIn: "", checkOut: "" };
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return {
+    checkIn: formatLocalDateTime(yesterday, 9, 0),
+    checkOut: formatLocalDateTime(yesterday, 17, 0),
+  };
+}
+
 export function AddSessionForm() {
   const [state, formAction, isPending] = useActionState(createManualSession, initialState);
+  const [{ checkIn, checkOut }, setTimes] = useState(defaultSessionTimes);
 
   return (
     <details className="pixel-border-sm bg-cream-50 p-3">
@@ -21,6 +39,9 @@ export function AddSessionForm() {
               type="datetime-local"
               name="checkIn"
               required
+              value={checkIn}
+              onChange={(e) => setTimes((t) => ({ ...t, checkIn: e.target.value }))}
+              suppressHydrationWarning
               className="pixel-border-sm bg-panel px-2 py-1 text-sm"
             />
           </label>
@@ -30,6 +51,9 @@ export function AddSessionForm() {
               type="datetime-local"
               name="checkOut"
               required
+              value={checkOut}
+              onChange={(e) => setTimes((t) => ({ ...t, checkOut: e.target.value }))}
+              suppressHydrationWarning
               className="pixel-border-sm bg-panel px-2 py-1 text-sm"
             />
           </label>
