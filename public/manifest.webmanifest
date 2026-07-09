@@ -1,0 +1,17 @@
+{
+  "name": "John Lumber",
+  "short_name": "John Lumber",
+  "description": "Tap in, tap out, keep your office attendance chopped up nice and tidy.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6ecd6",
+  "theme_color": "#235233",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
