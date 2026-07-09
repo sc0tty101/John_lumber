@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { fromZonedTime } from "date-fns-tz";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
-import { TOGGLE_DEBOUNCE_MS } from "@/lib/attendance";
+import {
+  DEFAULT_DAY_END,
+  DEFAULT_DAY_START,
+  TOGGLE_DEBOUNCE_MS,
+} from "@/lib/attendance";
 
 function refresh() {
   revalidatePath("/");
@@ -116,6 +120,25 @@ export async function createManualSession(
   if (checkOut.getTime() <= checkIn.getTime()) {
     return { error: "Check-out must be after check-in." };
   }
+
+  await prisma.attendanceSession.create({
+    data: { userId: user.id, checkIn, checkOut, edited: true },
+  });
+
+  refresh();
+  return { ok: true };
+}
+
+/** One-tap version of createManualSession: logs a full default day (9:00–17:00). */
+export async function quickAddDay(dayKey: string): Promise<ActionState> {
+  const user = await requireUser();
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) {
+    return { error: "Invalid date." };
+  }
+
+  const checkIn = parseLocalDateTime(`${dayKey}T${DEFAULT_DAY_START}`, user.timezone);
+  const checkOut = parseLocalDateTime(`${dayKey}T${DEFAULT_DAY_END}`, user.timezone);
 
   await prisma.attendanceSession.create({
     data: { userId: user.id, checkIn, checkOut, edited: true },
